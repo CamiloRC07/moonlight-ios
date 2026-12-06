@@ -14,6 +14,7 @@ Cada etapa arranca solo cuando la anterior cumple sus criterios. No adelantes tr
 
 - **No hay Mac.** El desarrollo es en Windows. Aquí no se puede compilar, ejecutar ni probar la app.
 - **Compilar = GitHub Actions.** [.github/workflows/build-ipa.yml](.github/workflows/build-ipa.yml) genera un `.ipa` sin firmar como artifact en cada push a `master`, tag `v*` o pull request. Revisa el resultado con `gh run list` y `gh run view --log-failed`.
+- **El `.ipa` se baja a `builds/`.** Cuando `build-ipa` pase, descárgalo sin que te lo pidan: `gh run download <run-id> -R CamiloRC07/moonlight-ios -D builds`. La carpeta está excluida de git en `.git/info/exclude`.
 - **Probar = el usuario, en su iPad.** Instala el `.ipa` con Sideloadly y prueba contra Apollo. Con Apple ID gratuito la app caduca a los 7 días.
 - Un cambio de código no está verificado hasta que el workflow pasa. Que funcione en el iPad solo lo puede confirmar el usuario: dile qué probar y no lo des por hecho.
 - El `ci.yml` de upstream (simulador iOS y tvOS) también corre en cada push. No lo modifiques.
