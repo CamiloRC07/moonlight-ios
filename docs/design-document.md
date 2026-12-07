@@ -132,6 +132,19 @@ Cada etapa arranca solo cuando la anterior cumple sus criterios.
    - Rueda del mouse y clic derecho como botones
 4. **Etapa 6, pulido:** elegir el perfil automáticamente según el juego que se abre en Apollo.
 
+## Exploraciones
+
+Ideas para probar con un spike, bajo la filosofía "prueba rápido, prueba barato". No son etapas: no tienen criterios de aceptación ni bloquean el plan. Cada una busca responder una pregunta con el menor código posible, y ese código se descarta si la respuesta es no.
+
+### Toque nativo en vez de mouse, para ocultar el cursor
+
+- **Problema:** el cursor de Windows queda visible en el iPad, donde se tocó por última vez. Ni Apollo v0.4.6 ni Moonlight tienen un ajuste para ocultarlo.
+- **Idea:** enviar el toque como toque nativo (`LiSendTouchEvent`) en vez de eventos de mouse. Windows esconde el cursor cuando recibe toques.
+- **Pregunta a responder:** ¿desaparece el cursor, y los juegos siguen respondiendo al toque igual que al clic?
+- **Lo que ya existe:** `moonlight-common-c` trae `LiSendTouchEvent`, Apollo tiene el permiso `Touch Input`, y Moonlight iOS ya envía eventos de lápiz con `LiSendPenEvent` en `StreamView.m`, que sirve de modelo.
+- **Riesgo:** cada juego recibe la entrada de otra forma. Un juego sin soporte de toque puede ignorarlo o tratarlo distinto que un clic.
+- **Prueba barata:** una variante del modo `Touchscreen` que envíe toque nativo, probada en dos o tres juegos. Si alguno deja de responder, se descarta o queda como opción por juego.
+
 ## Godot: cuándo entra
 
 Godot no entra en las etapas 1 a 3. Se evalúa al cerrar la etapa 3, antes de construir el editor. Hasta entonces la capa de botones es nativa (UIKit), porque se conecta directo con el código de Moonlight y no suma un segundo motor gráfico.
