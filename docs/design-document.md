@@ -46,7 +46,8 @@ La pantalla virtual es una función de Apollo (driver SudoVDA): aparece como un 
 | --- | --- | --- |
 | Apollo | Driver SudoVDA instalado | Sin él no se crea la pantalla virtual |
 | Apollo | Una entrada por juego con `Always use Virtual Display` | El stream usa la pantalla virtual y no el monitor |
-| Windows | La primera vez, con el stream abierto, desactivar el monitor físico en Configuración de pantalla | El juego abre en la pantalla virtual. Windows lo recuerda para las sesiones siguientes |
+| Windows | La primera vez, con el stream abierto: `Win + P` → `Extender`, cerrar la app en Moonlight (Quit) y abrirla de nuevo | Windows parte duplicando la pantalla del notebook y Apollo cae a transmitir esa pantalla a 1920x1080. Se hace una sola vez; Windows lo recuerda |
+| Windows | Escala de la pantalla virtual entre 150 % y 200 %, en Configuración → Pantalla | A 100 % todo se ve diminuto en el iPad. La escala es por pantalla y no cambia la del notebook |
 | Moonlight | Resolución `Full` (nativa del iPad) | La pantalla virtual tiene los mismos píxeles que el iPad |
 | Moonlight | `Touch Mode`: `Touchscreen` | El toque hace clic en el punto tocado |
 | Juego | Pantalla completa o ventana sin bordes | No se ven escritorio ni barra de tareas |
@@ -153,6 +154,8 @@ Hay un camino intermedio: usar Godot como herramienta aparte, en el PC, para dis
 
 ## Riesgos y preguntas abiertas
 
+- **Apollo v0.4.6 tiene una falla sin corregir:** [CVE-2026-32253](https://github.com/ClassicOldSong/Apollo/pull/1496) permite que un dispositivo de la misma red sea aceptado como emparejado sin PIN. La corrección está en el código de Apollo desde mayo de 2026, pero no hay versión publicada que la incluya. Mitigación aplicada en el PC: el Wi-Fi de casa está marcado como red privada y la regla de firewall de Apollo vale solo para redes privadas. Si sale una versión nueva de Apollo, actualizar. Alternativa ya corregida que conserva la pantalla virtual: [Vibepollo](https://github.com/Nonary/Vibepollo).
+- **Notebook con dos GPU:** el PC tiene Intel UHD y RTX 3060. Si el stream va lento o no arranca, en Apollo fijar `Adapter Name` en la RTX y activar `Headless mode`, como indica su README.
 - **Permisos de Apollo:** Apollo da permisos por cliente. El primer cliente emparejado recibe todos; los siguientes solo pueden ver. Si los clics no llegan, revisar que el iPad tenga `Mouse Input` en Apollo; para la etapa 2, también `Keyboard Input`.
 - **Gestos en conflicto (etapa 2):** Moonlight ya usa el toque como mouse. Hay que definir qué pasa cuando un toque empieza en un botón y termina fuera.
 - **Clic derecho por toque largo:** viene de Moonlight. Si molesta al leer una novela visual con el dedo apoyado, se decide en la etapa 2 si se quita.
