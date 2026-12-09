@@ -6,9 +6,11 @@ El plan completo, con etapas y criterios de aceptación, está en [docs/design-d
 
 ## Etapa actual
 
-**Etapa 1: toque = clic izquierdo.** Sin botones, sin teclas, sin perfiles. Moonlight ya lo hace con `Touch Mode` en `Touchscreen`, así que esta etapa no agrega código de app: consiste en que el fork compile en CI, se instale en el iPad, conecte con Apollo y el toque haga clic en el punto tocado.
+**Etapa 2: botones táctiles fijos.** Una capa de botones sobre el stream envía teclas al PC: flechas, Enter, Espacio, Escape y Ctrl. El layout está fijo en el código, sin perfiles ni editor. Va en [KeyButtonOverlay.m](Limelight/Input/KeyButtonOverlay.m); el diseño y los criterios están en la sección "Etapa 2" del documento de diseño.
 
-Cada etapa arranca solo cuando la anterior cumple sus criterios. No adelantes trabajo de la etapa 2 (botones) ni de las siguientes sin que te lo pidan.
+La etapa 1 (toque = clic izquierdo) cumplió sus criterios el 9 de diciembre de 2026.
+
+Cada etapa arranca solo cuando la anterior cumple sus criterios. No adelantes trabajo de la etapa 3 (perfiles) ni de las siguientes sin que te lo pidan.
 
 ## Cómo se trabaja aquí
 
@@ -51,7 +53,9 @@ Cada etapa arranca solo cuando la anterior cumple sus criterios. No adelantes tr
 - `touchHandler` depende del ajuste `absoluteTouchMode` (`Touch Mode` en la pantalla de ajustes):
   - `Touchpad` (por defecto): [RelativeTouchHandler.m](Limelight/Input/RelativeTouchHandler.m). El dedo mueve el cursor como en un trackpad.
   - `Touchscreen`: [AbsoluteTouchHandler.m](Limelight/Input/AbsoluteTouchHandler.m). El cursor salta al punto tocado y se presiona el botón izquierdo; se suelta al levantar el dedo. Dedo quieto 0,65 s = clic derecho. Ignora toques con más de un dedo. **Este es el modo del proyecto.**
-- `OnScreenControls` es el mando virtual de Moonlight (botones de gamepad). Se desactiva en modo `Touchscreen`. No es la capa de botones de este proyecto, que enviará teclas.
+- `OnScreenControls` es el mando virtual de Moonlight (botones de gamepad). Se desactiva en modo `Touchscreen`. No es la capa de botones de este proyecto.
+- `KeyButtonOverlay` (propio del fork) es la capa de botones que envía teclas. Es una vista hermana encima del `UIScrollView` que contiene a `StreamView`, y solo se crea en modo `Touchscreen`. [StreamFrameViewController.m](Limelight/ViewControllers/StreamFrameViewController.m) la crea y le pide soltar las teclas antes de cortar el stream. Los toques que no caen en un botón pasan al video. `AbsoluteTouchHandler` cuenta solo los dedos sobre el video (`touchesForView:`), para que un dedo sobre un botón no deje un clic pegado.
+- El target tvOS también compila `StreamFrameViewController.m`, pero no `KeyButtonOverlay.m`. Una referencia nueva a la clase en ese archivo va dentro de `#if !TARGET_OS_TV`, o el `CI` de tvOS falla al enlazar.
 - Mouse: `LiSendMousePositionEvent` y `LiSendMouseButtonEvent`. Teclado: `LiSendKeyboardEvent(keyCode, KEY_ACTION_DOWN | KEY_ACTION_UP, modifiers)` con códigos de tecla virtual de Windows (`0x0d` = Enter). Todas vienen de `moonlight-common-c`.
 - `StreamView` lleva en `keysDown` las teclas presionadas. [StreamFrameViewController.m](Limelight/ViewControllers/StreamFrameViewController.m) corta el stream al pasar la app a segundo plano.
 

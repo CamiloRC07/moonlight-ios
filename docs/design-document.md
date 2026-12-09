@@ -56,11 +56,13 @@ La pantalla virtual es una función de Apollo (driver SudoVDA): aparece como un 
 
 **Por qué no solo la ventana:** exigiría una app propia en el PC que capture la ventana, y eso está fuera de alcance.
 
-**Por comprobar en la etapa 1** (sale de la documentación de Apollo, falta probarlo en este PC):
+**Comprobado en la etapa 1** (9 de diciembre de 2026, en este PC):
 
-- El juego abre en la pantalla virtual y no en el monitor.
+- El juego abre en la pantalla virtual, no en el monitor.
 - El monitor físico vuelve solo al cerrar el stream.
-- Cómo se ve un juego 16:9 en la pantalla virtual: con franjas o estirado.
+- Un juego 16:9 se ve con franjas negras arriba y abajo, no estirado.
+
+**Idea si faltara espacio para los botones:** achicar la imagen del juego conservando su proporción, para agrandar las franjas. No se hace mientras los botones quepan en las franjas que ya existen.
 
 ## Etapa 1: toque = clic izquierdo (línea base)
 
@@ -100,6 +102,21 @@ La etapa 2 termina cuando un botón fijo en pantalla avanza un diálogo o navega
 4. Tocar fuera de los botones sigue funcionando como clic, igual que en la etapa 1.
 5. Un botón muestra u oculta la capa completa.
 6. Las teclas usan la función de envío de teclado que Moonlight ya usa para teclados físicos (`LiSendKeyboardEvent`). No se escribe código para el PC.
+
+**Diseño**
+
+- **Vista aparte, encima del video.** La capa es una vista propia (`KeyButtonOverlay`) sobre el stream y fuera del zoom con dos dedos. UIKit reparte cada dedo por separado: un dedo que cae en un botón lo recibe el botón, y uno que cae fuera pasa al video. Así sale el multitoque.
+- **Solo en modo `Touchscreen`.** En `Touchpad` la capa no se crea y Moonlight queda como el original.
+- **El toque pertenece a donde empieza.** Un dedo que empieza en un botón mantiene la tecla hasta levantarse, aunque se deslice fuera del botón, y nunca hace clic. Un dedo que empieza en el video no activa botones.
+- **Ubicación, pensada para las franjas de un juego 16:9 en un iPad Air 4 (unos 78 pt cada una):**
+  - Abajo a la izquierda: ← ↑ ↓ →.
+  - Abajo a la derecha: Ctrl, Space, Enter.
+  - Arriba a la derecha: Esc y el botón que muestra u oculta la capa.
+
+  El borde izquierdo queda libre porque el gesto para salir del stream empieza ahí.
+- **Teclas como un teclado físico.** Se envían con `LiSendKeyboardEvent` y la misma codificación que `KeyboardSupport` usa para un teclado físico (`0x8000 | código de tecla virtual`). Mientras Ctrl está presionado, las demás teclas llevan el modificador Ctrl.
+- **Ninguna tecla pegada.** Se sueltan todas las teclas al perder el foco la app (centro de control, segundo plano), al ocultar la capa y antes de cortar el stream.
+- **Un cambio en Moonlight:** `AbsoluteTouchHandler` contaba todos los dedos de la pantalla, incluidos los que están sobre botones. Un dedo en el video con otro en un botón dejaba el clic izquierdo presionado. Ahora cuenta solo los dedos que tocan el video (`touchesForView:` en vez de `allTouches`). Sin la capa, el comportamiento es el mismo de antes.
 
 **Criterios de aceptación**
 
