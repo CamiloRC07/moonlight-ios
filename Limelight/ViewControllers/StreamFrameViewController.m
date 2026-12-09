@@ -12,6 +12,7 @@
 #import "StreamManager.h"
 #import "ControllerSupport.h"
 #import "DataManager.h"
+#import "KeyButtonOverlay.h"
 
 #include <sys/socket.h>
 #include <netinet/in.h>
@@ -44,6 +45,7 @@
     UILabel *_tipLabel;
     UIActivityIndicatorView *_spinner;
     StreamView *_streamView;
+    KeyButtonOverlay *_keyButtonOverlay;
     UIScrollView *_scrollView;
     BOOL _userIsInteracting;
     CGSize _keyboardSize;
@@ -206,6 +208,10 @@
         [self.view addSubview:_streamView];
     }
     
+#if !TARGET_OS_TV
+    _keyButtonOverlay = [KeyButtonOverlay addToView:self.view];
+#endif
+    
     [self.view addSubview:_stageLabel];
     [self.view addSubview:_spinner];
     [self.view addSubview:_tipLabel];
@@ -220,6 +226,7 @@
     if (parent == nil) {
         [_controllerSupport cleanup];
         [UIApplication sharedApplication].idleTimerDisabled = NO;
+        [_keyButtonOverlay releaseAllKeys];
         [_streamMan stopStream];
         if (_inactivityTimer != nil) {
             [_inactivityTimer invalidate];

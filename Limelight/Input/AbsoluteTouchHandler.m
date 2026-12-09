@@ -46,7 +46,7 @@
 
 - (void)touchesBegan:(NSSet *)touches withEvent:(UIEvent *)event {
     // Ignore touch down events with more than one finger
-    if ([[event allTouches] count] > 1) {
+    if ([[event touchesForView:view] count] > 1) {
         return;
     }
     
@@ -76,7 +76,7 @@
 
 - (void)touchesMoved:(NSSet *)touches withEvent:(UIEvent *)event {
     // Ignore touch move events with more than one finger
-    if ([[event allTouches] count] > 1) {
+    if ([[event touchesForView:view] count] > 1) {
         return;
     }
     
@@ -95,7 +95,7 @@
 
 - (void)touchesEnded:(NSSet *)touches withEvent:(UIEvent *)event {
     // Only fire this logic if all touches have ended
-    if ([[event allTouches] count] == [touches count]) {
+    if ([[event touchesForView:view] count] == [touches count]) {
         // Cancel the long press timer
         [longPressTimer invalidate];
         longPressTimer = nil;
