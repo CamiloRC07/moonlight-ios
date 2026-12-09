@@ -79,12 +79,14 @@ Comportamiento que viene de Moonlight y no se cambia en esta etapa: arrastrar el
 
 **Criterios de aceptación**
 
-- [ ] El workflow `build-ipa` termina en verde y publica el .ipa
-- [ ] La app abre en el iPad y empareja con Apollo
-- [ ] El iPad muestra el juego a pantalla completa, sin escritorio ni barra de tareas
-- [ ] Un toque hace clic izquierdo en el mismo punto del juego, en el centro y en las esquinas
-- [ ] Avanzar el texto de una novela visual tocando la pantalla
-- [ ] Ningún clic queda pegado al desconectar o al mandar la app a segundo plano
+- [x] El workflow `build-ipa` termina en verde y publica el .ipa
+- [x] La app abre en el iPad y empareja con Apollo
+- [x] El iPad muestra el juego a pantalla completa, sin escritorio ni barra de tareas
+- [x] Un toque hace clic izquierdo en el mismo punto del juego, en el centro y en las esquinas
+- [x] Avanzar el texto de una novela visual tocando la pantalla
+- [x] Ningún clic queda pegado al desconectar o al mandar la app a segundo plano
+
+Cumplidos todos el 9 de diciembre de 2026, probado en el iPad contra Apollo v0.4.6.
 
 ## Etapa 2: botones táctiles fijos
 
